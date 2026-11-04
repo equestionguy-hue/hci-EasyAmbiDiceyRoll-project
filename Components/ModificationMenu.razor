@@ -37,7 +37,12 @@
 
                 <div class="modifier-input compact-mod">
                     <label> To Hit (+/-):</label>
-                    <input type="number" @bind="Profile.AttackModifier" />
+                    <div class="dice-counter modifier-box">
+                        <span class="die-label">ATK</span>
+                        <button class="adjust-btn" @onclick="() => Profile.AttackModifier--">-</button>
+                        <span class="die-count">@(Profile.AttackModifier > 0 ? "+" : "")@Profile.AttackModifier</span>
+                        <button class="adjust-btn" @onclick="() => Profile.AttackModifier++">+</button>
+                    </div>
                 </div>
             </div>
 
@@ -61,7 +66,12 @@
 
                 <div class="modifier-input compact-mod">
                     <label>Damage (+/-):</label>
-                    <input type="number" @bind="Profile.DamageModifier" />
+                    <div class="dice-counter modifier-box">
+                        <span class="die-label">DMG</span>
+                        <button class="adjust-btn" @onclick="() => Profile.DamageModifier--">-</button>
+                        <span class="die-count">@(Profile.DamageModifier > 0 ? "+" : "")@Profile.DamageModifier</span>
+                        <button class="adjust-btn" @onclick="() => Profile.DamageModifier++">+</button>
+                    </div>
                 </div>
             </div>
         </div>
@@ -83,9 +93,11 @@
 
         @if (Profile.SystemMode == GameSystem.Standard)
         {
-            <div class="modifier-input">
-                <label>Flat Modifier (+/-):</label>
-                <input type="number" @bind="Profile.ModifierValue" />
+            <div class="dice-counter modifier-box standard-mod-box">
+                <span class="die-label">MOD</span>
+                <button class="adjust-btn" @onclick="() => Profile.ModifierValue--">-</button>
+                <span class="die-count">@(Profile.ModifierValue > 0 ? "+" : "")@Profile.ModifierValue</span>
+                <button class="adjust-btn" @onclick="() => Profile.ModifierValue++">+</button>
             </div>
         }
 
