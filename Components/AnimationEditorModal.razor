@@ -1,0 +1,32 @@
+<div class="modal-backdrop">
+    <div class="theme-modal">
+        <div class="modal-header">
+            <h2>Animation Style</h2>
+            <button class="close-icon-btn" @onclick="OnClose">X</button>
+        </div>
+
+        <div class="modal-body">
+            <div class="profile-grid">
+                <button class="profile-card @(CurrentStyle == "PartyDice" ? "active-swatch" : "")" @onclick='() => SelectStyle("PartyDice")'>
+                    <h4>Party Dice</h4>
+                    <p style="font-size: 0.8rem; color: #888;">Floating blocks that pop</p>
+                </button>
+                <button class="profile-card" disabled style="opacity: 0.5; cursor: not-allowed;">
+                    <h4>3D Physics</h4>
+                    <p style="font-size: 0.8rem; color: #888;">Coming Soon</p>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    [Parameter] public string CurrentStyle { get; set; } = "PartyDice";
+    [Parameter] public EventCallback<string> OnStyleChanged { get; set; }
+    [Parameter] public EventCallback OnClose { get; set; }
+
+    private async Task SelectStyle(string style)
+    {
+        await OnStyleChanged.InvokeAsync(style);
+    }
+}

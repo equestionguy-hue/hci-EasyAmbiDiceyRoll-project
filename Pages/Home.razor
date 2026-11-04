@@ -27,17 +27,49 @@
 
     <!-- Dice tray -->
     <div class="dice-tray">
-        @foreach (var sides in ActiveAvailableDice)
+        @if (currentProfile.SystemMode == GameSystem.DungeonsAndDragons5)
         {
-            <div class="die-wrapper">
-                <button class="die-button" @onclick="() => OnDieClicked(sides)">
-                    D@(sides)
-                </button>
-                @if (currentProfile.SelectedDice[sides] > 0)
+            <!-- D&D 5 specific dice tray layout -->
+            <div class="dnd-dice section">
+                <div class="die-wrapper dnd-d20">
+                    <button class="die-button" @onclick="() => OnDieClicked(20)">D20</button>
+                    @if (currentProfile.SelectedDice.ContainsKey(20) && currentProfile.SelectedDice[20] > 0)
+                    {
+                        <span class="die-badge">@currentProfile.SelectedDice[20]</span>
+                    }
+                </div>
+            </div>
+            
+            <div class="vertical-tray-divider"></div>
+
+            <!-- Damage dice separate section -->
+            <div class="damage-dice-section">
+                @foreach (var sides in ActiveAvailableDice.Where(d => d != 20))
                 {
-                    <span class="die-badge">@currentProfile.SelectedDice[sides]</span>
+                    <div class="die-wrapper">
+                        <button class="die-button" @onclick="() => OnDieClicked(sides)">D@(sides)</button>
+                        @if (currentProfile.SelectedDice.ContainsKey(sides) && currentProfile.SelectedDice[sides] > 0)
+                        {
+                            <span class="die-badge">@currentProfile.SelectedDice[sides]</span>
+                        }
+                    </div>
                 }
             </div>
+        }
+        else
+        {
+            @foreach (var sides in ActiveAvailableDice)
+            {
+                <div class="die-wrapper">
+                    <button class="die-button" @onclick="() => OnDieClicked(sides)">
+                        D@(sides)
+                    </button>
+                    @if (currentProfile.SelectedDice[sides] > 0)
+                    {
+                        <span class="die-badge">@currentProfile.SelectedDice[sides]</span>
+                    }
+                </div>
+            }
         }
     </div>
 
@@ -72,6 +104,16 @@
 
     <!-- Modals -->
 
+    <!-- Party Dice Animation Modal -->
+    @if (showAnimation && currentResult != null && activeRollProfile != null)
+    {
+        <PartyDiceModal
+            Profile="activeRollProfile"
+            Result="currentResult"
+            OnAnimationFinished="HandleAnimationComplete" />
+
+    }
+
     <!-- Results modal -->
     @if (showResultsModal && currentResult != null)
     {
@@ -97,6 +139,7 @@
         <OptionsMenuModal 
             OnOpenProfiles="() => activeModal = ModalState.ProfileEditor"
             OnOpenTheme="() => activeModal = ModalState.ThemeEditor"
+            OnOpenAnimation="() => activeModal = ModalState.AnimationEditor"
             OnOpenCredits="() => activeModal = ModalState.Credits"
             OnClose="() => activeModal = ModalState.None" />
     }
@@ -113,6 +156,13 @@
             CurrentColor="@accentColor"
             OnColorChanged="UpdateAccentColor"
             OnColorSaved="CommitAccentColor"
+            OnClose="() => activeModal = ModalState.Options" />
+    }
+    else if (activeModal == ModalState.AnimationEditor)
+    {
+        <AnimationEditorModal
+            CurrentStyle="@animationStyle"
+            OnStyleChanged="CommitAnimationStyle"
             OnClose="() => activeModal = ModalState.Options" />
     }
     else if (activeModal == ModalState.Credits)
@@ -139,8 +189,11 @@
     private GameActionProfile profileToSave = new();
     private string accentColor = "#FFF01F"; // Default accent color Neon yellow #FFF01F
     private const string ThemeStorageKey = "appThemeColor";
-    private enum ModalState { None, Options, ProfileEditor, ThemeEditor, Credits }
+    private string animationStyle = "PartyDice";
+    private const string AnimationStorageKey = "appAnimationStyle";
+    private enum ModalState { None, Options, ProfileEditor, ThemeEditor, Credits, AnimationEditor }
     private ModalState activeModal = ModalState.None;
+    private bool showAnimation = false;
 
     private DiceCalculationService diceService = new();
     private RollResult? currentResult;
@@ -154,10 +207,18 @@
     {
         await LoadProfiles();
 
+        // Load Theme
         var savedColor = await JSRuntime.InvokeAsync<string>("localStorage.getItem", ThemeStorageKey);
         if (!string.IsNullOrEmpty(savedColor))
         {
             accentColor = savedColor;
+        }
+
+        // Load Animation Style
+        var savedAnimation = await JSRuntime.InvokeAsync<string>("localStorage.getItem", AnimationStorageKey);
+        if (!string.IsNullOrEmpty(savedAnimation))
+        {
+            animationStyle = savedAnimation;
         }
     }
 
@@ -175,10 +236,23 @@
         await JSRuntime.InvokeVoidAsync("localStorage.setItem", ThemeStorageKey, accentColor);
     }
 
+    private async Task CommitAnimationStyle(string newStyle)
+    {
+        animationStyle = newStyle;
+        await JSRuntime.InvokeVoidAsync("localStorage.setItem", AnimationStorageKey, animationStyle);
+    }
+
     private void OnDieClicked(int sides)
     {
         // Makes clicking the top tray increment the model
         currentProfile.SelectedDice[sides]++;
+
+        // Include a D20 in ModificationMenu when any die is selected
+        if (currentProfile.SystemMode == GameSystem.DungeonsAndDragons5 && currentProfile.SelectedDice[20] == 0)
+        {
+            currentProfile.SelectedDice[20] = 1;
+        }
+
         isModifierMenuOpen = true;
     }
 
@@ -190,17 +264,29 @@
 
     private void HandleRollRequested()
     {
-        // Generate the math and trigger the modal to appear
+        // Generate the math
         activeRollProfile = currentProfile;
         currentResult = diceService.CalculateRoll(currentProfile);
-        showResultsModal = true;
+
+        isModifierMenuOpen = false;
+        showResultsModal = false;
+        showAnimation = true;
     }
 
     private void ExecuteSavedProfile(GameActionProfile profile)
     {
         activeRollProfile = profile;
         currentResult = diceService.CalculateRoll(profile);
-        showResultsModal = true; // Open results without slide effect
+
+        showResultsModal = false;
+        showAnimation = true;
+    }
+
+    private void HandleAnimationComplete()
+    {
+        // Swaps animation screen to the final results screen
+        showAnimation = false;
+        showResultsModal = true;
     }
 
     private void HandleCloseModal()

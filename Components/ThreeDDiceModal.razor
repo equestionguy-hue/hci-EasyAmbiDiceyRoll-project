@@ -1,0 +1,69 @@
+@using System.Threading
+@using EasyAmbiDiceyRoll.Models
+
+<div class="modal-backdrop perspective-container">
+    <div class="dice-scene">
+        @foreach (var die in displayDice)
+        {
+            <div class="cube-wrapper @(isLanded ? "landed" : "tumbling")" 
+                 style="animation-delay: @(die.Delay)ms; --x-end: @(die.EndX)px; --y-end: @(die.EndY)px;">
+                <div class="cube">
+                    <div class="face front">@die.FinalFace</div>
+                    <div class="face back">?</div>
+                    <div class="face right">?</div>
+                    <div class="face left">?</div>
+                    <div class="face top">?</div>
+                    <div class="face bottom">?</div>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+@code {
+    [Parameter] public GameActionProfile Profile { get; set; } = default!;
+    [Parameter] public RollResult Result { get; set; } = default!;
+    [Parameter] public EventCallback OnAnimationFinished { get; set; }
+
+    private List<TumblingDie> displayDice = new();
+    private bool isLanded = false;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var actualRollsQueue = new Queue<int>(Result.IndividualRolls);
+        var random = new Random();
+
+        foreach (var kvp in Profile.SelectedDice)
+        {
+            for (int i = 0; i < kvp.Value; i++)
+            {
+                displayDice.Add(new TumblingDie 
+                { 
+                    FinalFace = actualRollsQueue.Count > 0 ? actualRollsQueue.Dequeue() : 1,
+                    Delay = random.Next(0, 300), // Randomize when each die is thrown
+                    EndX = random.Next(-100, 100), // Randomize where they land
+                    EndY = random.Next(-100, 100)
+                });
+            }
+        }
+
+        // Let the tumble animation play out
+        await Task.Delay(1200);
+        
+        // Trigger the landing state to face the camera
+        isLanded = true;
+        StateHasChanged();
+
+        // Let the user read the numbers, then transition
+        await Task.Delay(1500);
+        await OnAnimationFinished.InvokeAsync();
+    }
+
+    private class TumblingDie
+    {
+        public int FinalFace { get; set; }
+        public int Delay { get; set; }
+        public int EndX { get; set; }
+        public int EndY { get; set; }
+    }
+}

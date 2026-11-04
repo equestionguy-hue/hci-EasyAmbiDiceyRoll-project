@@ -8,6 +8,7 @@
         <div class="modal-body">
             <button class="menu-btn" @onclick="OnOpenProfiles">Edit Game Action Profiles</button>
             <button class="menu-btn" @onclick="OnOpenTheme">Edit Theme</button>
+            <button class="menu-btn" @onclick="OnOpenAnimation">Edit Animation Style</button>
             <button class="menu-btn" @onclick="OnOpenCredits">Thanks To</button>
         </div>
     </div>
@@ -16,6 +17,7 @@
 @code {
     [Parameter] public EventCallback OnOpenProfiles { get; set; }
     [Parameter] public EventCallback OnOpenTheme { get; set; }
+    [Parameter] public EventCallback OnOpenAnimation { get; set; }
     [Parameter] public EventCallback OnOpenCredits { get; set; }
     [Parameter] public EventCallback OnClose { get; set; }
 }

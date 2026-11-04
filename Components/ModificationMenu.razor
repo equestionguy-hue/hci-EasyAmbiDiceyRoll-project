@@ -6,47 +6,90 @@
         <button class="close-icon" @onclick="OnCloseMenu">Clear / Close</button>
     </div>
 
-    <!-- Dice Count Adjustment (+/-) -->
-    <div class="dice-adjustments">
-        @foreach (var kvp in Profile.SelectedDice.Where(d => d.Value > 0).ToList())
+    @if (Profile.SystemMode == GameSystem.DungeonsAndDragons5)
+    {
+        <!-- D&D split layout -->
+        <div class="dnd-split-menu">
+            <!-- Left column attack/skill roll -->
+            <div class="attack-column">
+                <h4 class="column-title">Attack/Skill Roll</h4>
+
+                @if (Profile.SelectedDice.ContainsKey(20) && Profile.SelectedDice[20] > 0)
+                {
+                    <div class="dice-counter dnd-counter">
+                        <span class="die-label">D20</span>
+                        <button class="adjust-btn" @onclick="() => AdjustDieCount(20, -1)">-</button>
+                        <span class="die-count">@Profile.SelectedDice[20]</span>
+                        <button class="adjust-btn" @onclick="() => AdjustDieCount(20, -1)">+</button>
+                    </div>
+                }
+
+                <div class="toggle-group">
+                    <label>
+                        <input type="checkbox" checked="@Profile.HasAdvantage" @onchange="ToggleAdvantage" disabled="@Profile.HasDisadvantage" />
+                        Advantage
+                    </label>
+                    <label>
+                        <input type="checkbox" checked="@Profile.HasDisadvantage" @onchange="ToggleDisadvantage" disabled="@Profile.HasAdvantage" /> 
+                        Disadvantage
+                    </label>
+                </div>
+
+                <div class="modifier-input compact-mod">
+                    <label> To Hit (+/-):</label>
+                    <input type="number" @bind="Profile.AttackModifier" />
+                </div>
+            </div>
+
+            <!-- Divider -->
+            <div class="vertical-divider"></div>
+
+            <!-- Right column damage dice -->
+            <div class="damage-column">
+                <h4 class="column-title">Damage Roll</h4>
+                <div class="dice-adjustments split-adjustments">
+                    @foreach (var kvp in Profile.SelectedDice.Where(d => d.Value > 0 && d.Key != 20).ToList())
+                    {
+                        <div class="dice-counter">
+                            <span class="die-label">D@(kvp.Key)</span>
+                            <button class="adjust-btn" @onclick="() => AdjustDieCount(kvp.Key, -1)">-</button>
+                            <span class="die-count">@kvp.Value</span>
+                            <button class="adjust-btn" @onclick="() => AdjustDieCount(kvp.Key, 1)">+</button>
+                        </div>
+                    }
+                </div>
+
+                <div class="modifier-input compact-mod">
+                    <label>Damage (+/-):</label>
+                    <input type="number" @bind="Profile.DamageModifier" />
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <!-- Standard & WoD Layout -->
+        <div class="dice-adjustments">
+            @foreach (var kvp in Profile.SelectedDice.Where(d => d.Value > 0).ToList())
+            {
+                <div class="dice-counter">
+                    <span class="die-label">D@(kvp.Key)</span>
+                    <button class="adjust-btn" @onclick="() => AdjustDieCount(kvp.Key, -1)">-</button>
+                    <span class="die-count">@kvp.Value</span>
+                    <button class="adjust-btn" @onclick="() => AdjustDieCount(kvp.Key, 1)">+</button>
+                </div>
+            }
+        </div>
+
+        @if (Profile.SystemMode == GameSystem.Standard)
         {
-            <div class="dice-counter">
-                <span class="die-label">D@(kvp.Key)</span>
-                <button class="adjust-btn" @onclick="() => AdjustDieCount(kvp.Key, -1)">-</button>
-                <span class="die-count">@kvp.Value</span>
-                <button class="adjust-btn" @onclick="() => AdjustDieCount(kvp.Key, 1)">+</button>
+            <div class="modifier-input">
+                <label>Flat Modifier (+/-):</label>
+                <input type="number" @bind="Profile.ModifierValue" />
             </div>
         }
-    </div>
 
-    <!-- Standard Modifier -->
-    <div class="modifier-input">
-        <label>Flat Modifier (+/-):</label>
-        <input type="number" @bind="Profile.ModifierValue" />
-    </div>
-
-    <!-- Dynamic Game-Specific Features -->
-    <div class="system-options">
-        @if (Profile.SystemMode == GameSystem.DungeonsAndDragons5)
-        {
-            <div class="dnd-options">
-                <label>
-                    <input type="checkbox" 
-                           checked="@Profile.HasAdvantage" 
-                           @onchange="ToggleAdvantage" 
-                           disabled="@Profile.HasDisadvantage" /> 
-                    Advantage
-                </label>
-                <label>
-                    <input type="checkbox" 
-                           checked="@Profile.HasDisadvantage" 
-                           @onchange="ToggleDisadvantage" 
-                           disabled="@Profile.HasAdvantage" /> 
-                    Disadvantage
-                </label>
-            </div>
-        }
-        else if (Profile.SystemMode == GameSystem.WorldOfDarkness)
+        @if (Profile.SystemMode == GameSystem.WorldOfDarkness)
         {
             <div class="wod-options">
                 <label>Exploding Dice Threshold:</label>
@@ -58,7 +101,7 @@
                 </select>
             </div>
         }
-    </div>
+    }
 
     <button class="roll-button" @onclick="OnRollRequested">Roll Dice</button>
 </div>

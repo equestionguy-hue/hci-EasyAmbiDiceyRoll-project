@@ -5,7 +5,10 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
     <title>EasyAmbiDiceyRoll</title>
-    <base href="/hci-EasyAmbiDiceyRoll-project/" />
+    <!-- Live --> 
+    <base href="/hci-EasyAmbiDiceyRoll-project/" /> 
+    <!-- Test 
+    <base href="/" /> -->
     <link rel="preload" id="webassembly" />
     <link rel="stylesheet" href="lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="css/app.css" />
@@ -28,7 +31,18 @@
         <a href="." class="reload">Reload</a>
         <span class="dismiss">🗙</span>
     </div>
-    <script src="_framework/blazor.webassembly#[.{fingerprint}].js"></script>
+    <!-- Live src, comment this out and uncomment the test environment scripts-->
+    <script src="_framework/blazor.webassembly#[.{fingerprint}].js"></script> 
+
+    <!-- Test environment scripts 
+    <script src="_framework/blazor.webassembly.js" autostart="false"></script>
+    <script>
+        Blazor.start({
+            loadBootResource: function (type, name, defaultUri, integrity) {
+                return defaultUri; 
+            }
+        });
+    </script> -->
 </body>
 
 </html>

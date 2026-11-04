@@ -1,0 +1,95 @@
+@using System.Threading
+@using EasyAmbiDiceyRoll.Models
+
+<div class="modal-backdrop">
+    <div class="party-dice-container">
+        <h2 class="rolling-text @(isLocked ? "fade-out" : "pulse")">ROLLING...</h2>
+
+        <div class="dice-grid">
+            @foreach (var die in displayDice)
+            {
+                <div class="party-die role-@(die.Role.ToLower()) @(die.IsLocked ? "locked-pop" : "floating")">
+                    <span class="die-label">D@(die.Sides)</span>
+                    <span class="die-value">@die.CurrentFace</span>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@code {
+    [Parameter] public GameActionProfile Profile { get; set; } = default!;
+    [Parameter] public RollResult Result { get; set; } = default!;
+    [Parameter] public EventCallback OnAnimationFinished { get; set; }
+
+    private List<AnimatingDie> displayDice = new();
+    private Random random = new();
+    private bool isLocked = false;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var standardQueue = new Queue<int>(Result.StandardRolls);
+        
+        // Generate Standard Dice
+        foreach (var kvp in Profile.SelectedDice)
+        {
+            for (int i = 0; i < kvp.Value; i++)
+            {
+                int face = standardQueue.Count > 0 ? standardQueue.Dequeue() : 1;
+                displayDice.Add(new AnimatingDie { Sides = kvp.Key, FinalFace = face, Role = "Standard" });
+            }
+        }
+
+        // Usually D20s in D&D, but we dynamically check the highest selected die just in case
+        int advDieSides = Profile.SelectedDice.ContainsKey(20) ? 20 : 
+                        (Profile.SelectedDice.Keys.Any() ? Profile.SelectedDice.Keys.Max() : 20);
+                        
+        foreach (var face in Result.DiscardedRolls)
+        {
+            displayDice.Add(new AnimatingDie { Sides = advDieSides, FinalFace = face, Role = "Discarded" });
+        }
+
+        // Always D10s in World of Darkness
+        int expDieSides = Profile.SystemMode == GameSystem.WorldOfDarkness ? 10 : 
+                        (Profile.SelectedDice.Keys.Any() ? Profile.SelectedDice.Keys.Max() : 10);
+                        
+        foreach (var face in Result.ExplodedRolls)
+        {
+            displayDice.Add(new AnimatingDie { Sides = expDieSides, FinalFace = face, Role = "Exploded" });
+        }
+
+        int frames = 25;
+        int delayMs = 40;
+
+        for (int i = 0; i < frames; i++)
+        {
+            foreach (var die in displayDice)
+            {
+                die.CurrentFace = random.Next(1, die.Sides + 1);
+            }
+            StateHasChanged();
+            await Task.Delay(delayMs);
+            if (i > 15) delayMs += 25; 
+        }
+
+        isLocked = true;
+        foreach (var die in displayDice)
+        {
+            die.CurrentFace = die.FinalFace;
+            die.IsLocked = true;
+        }
+        StateHasChanged();
+
+        await Task.Delay(1800); // Slightly longer delay to view the explosions
+        await OnAnimationFinished.InvokeAsync();
+    }
+
+    private class AnimatingDie
+    {
+        public int Sides { get; set; }
+        public int CurrentFace { get; set; }
+        public int FinalFace { get; set; }
+        public bool IsLocked { get; set; }
+        public string Role { get; set; } = "Standard";
+    }
+}

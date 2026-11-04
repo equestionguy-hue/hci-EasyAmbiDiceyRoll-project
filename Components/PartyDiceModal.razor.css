@@ -1,0 +1,110 @@
+.modal-backdrop {
+    position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+    background-color: rgba(0, 0, 0, 0.85);
+    display: flex; align-items: center; justify-content: center; z-index: 2000;
+}
+
+.party-container {
+    display: flex; flex-direction: column; align-items: center;
+    width: 100%; height: 100%; justify-content: center;
+}
+
+.rolling-text {
+    color: var(--accent-color);
+    margin-bottom: 3rem;
+    letter-spacing: 4px;
+    font-size: 2rem;
+}
+
+.pulse { animation: text-pulse 0.5s infinite alternate; }
+.fade-out { opacity: 0; transition: opacity 0.3s ease; }
+
+@keyframes text-pulse {
+    0% { transform: scale(1); opacity: 0.8; }
+    100% { transform: scale(1.05); opacity: 1; text-shadow: 0 0 10px var(--accent-color); }
+}
+
+.dice-grid {
+    display: flex; flex-wrap: wrap; gap: 2rem;
+    justify-content: center; align-items: center;
+    width: 90%; max-width: 800px;
+}
+
+.party-die {
+    background-color: var(--panel-bg);
+    border: 3px solid var(--accent-color);
+    border-radius: 12px;
+    width: 90px; height: 90px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    box-shadow: inset 0 0 15px rgba(0,0,0,0.5), 0 10px 20px rgba(0,0,0,0.8);
+    position: relative;
+}
+
+.die-label {
+    position: absolute; top: 4px; left: 8px;
+    font-size: 0.7rem; color: var(--accent-color); opacity: 0.6;
+}
+
+.die-value {
+    font-size: 2.8rem; font-weight: bold; color: var(--accent-color);
+    text-shadow: 0 0 15px var(--accent-color);
+    font-family: monospace; 
+}
+.floating {
+    animation: float 1.5s ease-in-out infinite alternate;
+}
+
+@keyframes float {
+    0% { transform: translateY(0px); }
+    100% { transform: translateY(-15px); }
+}
+
+.locked-pop {
+    animation: block-hit 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    background-color: var(--accent-color);
+}
+
+.locked-pop .die-value, .locked-pop .die-label {
+    color: var(--bg-color); 
+    text-shadow: none;
+}
+
+@keyframes block-hit {
+    0% { transform: translateY(0) scale(1); }
+    40% { transform: translateY(-30px) scale(1.1); box-shadow: 0 20px 30px rgba(0,0,0,0.9); }
+    100% { transform: translateY(0) scale(1); }
+}
+
+.party-die.role-discarded.locked-pop {
+    background-color: #333333;
+    border-color: #555555;
+    opacity: 0.6;
+    animation: block-hit-discard 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+}
+
+.party-die.role-discarded.locked-pop .die-value {
+    color: #888888;
+    text-decoration: line-through;
+    text-decoration-color: #ff3333;
+    text-decoration-thickness: 4px;
+}
+
+@keyframes block-hit-discard {
+    0% { transform: translateY(0) scale(1); }
+    40% { transform: translateY(-10px) scale(0.9); }
+    100% { transform: translateY(0) scale(0.9); }
+}
+
+/* The Exploding Die Effect */
+.party-die.role-exploded.locked-pop {
+    background-color: #ffaa00;
+    border-color: #ffea00;
+    box-shadow: 0 0 30px #ffaa00;
+    animation: block-hit-explode 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+}
+
+@keyframes block-hit-explode {
+    0% { transform: translateY(0) scale(1); }
+    40% { transform: translateY(-40px) scale(1.2); box-shadow: 0 20px 40px #ffaa00; }
+    100% { transform: translateY(0) scale(1.1); box-shadow: 0 0 20px #ffaa00; }
+}

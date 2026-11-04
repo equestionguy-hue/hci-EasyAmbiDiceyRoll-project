@@ -32,6 +32,8 @@ namespace EasyAmbiDiceyRoll.Models
         // --- Game Specific Properties ---
         
         // Dungeons and Dragons 5
+        public int AttackModifier { get; set; }
+        public int DamageModifier { get; set; }
         public bool HasAdvantage { get; set; }
         public bool HasDisadvantage { get; set; }
 

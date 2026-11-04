@@ -97,6 +97,71 @@
     color: var(--bg-color);
 }
 
+.dnd-split-menu {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 15px;
+    margin-bottom: 20px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 8px;
+    padding: 15px;
+}
+
+.attack-column, .damage-column {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.column-title {
+    margin: 0;
+    color: var(--accent-color);
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    text-align: center;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    padding-bottom: 8px;
+}
+
+.vertical-divider {
+    width: 1px;
+    background-color: rgba(255, 255, 255, 0.2);
+    margin: 0 5px;
+}
+
+.dnd-counter {
+    background-color: rgba(var(--accent-color-rgb), 0.1);
+    border: 1px solid var(--accent-color);
+}
+
+.compact-mod {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 5px;
+    margin-top: auto;
+}
+
+.compact-mod input {
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.split-adjustments {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.toggle-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font-size: 0.9rem;
+    color: #ddd;
+}
+
 @media (max-width: 600px) {
     .modal-body {
         padding: 1rem;
