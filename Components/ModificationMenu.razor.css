@@ -162,6 +162,36 @@
     color: #ddd;
 }
 
+.wod-options {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.wod-options label {
+    color: var(--accent-color);
+    font-weight: bold;
+}
+
+.wod-options select {
+    padding: 0.5rem;
+    font-size: 1.1rem;
+    border-radius: 6px;
+    border: 1px solid var(--accent-color);
+    background-color: var(--panel-bg); /* Or var(--bg-color) */
+    color: var(--accent-color);
+    width: 100%;
+    max-width: 200px;
+    cursor: pointer;
+    outline: none;
+}
+
+.wod-options select:focus {
+    box-shadow: 0 0 8px rgba(var(--accent-color-rgb), 0.5);
+}
+
 @media (max-width: 600px) {
     .modal-body {
         padding: 1rem;
