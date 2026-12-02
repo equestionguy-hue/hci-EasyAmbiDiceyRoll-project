@@ -1,0 +1,55 @@
+@using EasyAmbiDiceyRoll.Models
+
+@if (CurrentStep != TutorialStep.None)
+{
+    <div class="tutorial-banner-wrapper" role="status" aria-live="polite">
+        <div class="tutorial-banner">
+            <div class="tutorial-content">
+                <span class="tutorial-badge">Step @GetStepNumber() of 8</span>
+                <p class="tutorial-text">@GetStepMessage()</p>
+            </div>
+
+            <div class="tutorial-actions">
+                @if (CurrentStep == TutorialStep.EditOrDeleteProfile)
+                {
+                    <button class="tutorial-btn finish-btn" @onclick="OnSkip">Got It!</button>
+                }
+                else
+                {
+                    <button class="tutorial-btn skip-btn" @onclick="OnSkip">Skip</button>
+                }
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter] public TutorialStep CurrentStep { get; set; }
+    [Parameter] public EventCallback OnSkip { get; set; }
+
+    private int GetStepNumber() => CurrentStep switch
+    {
+        TutorialStep.SelectDice => 1,
+        TutorialStep.RollDice => 2,
+        TutorialStep.SaveProfile => 3,
+        TutorialStep.ManageProfiles => 4,
+        TutorialStep.OpenOptions => 5,
+        TutorialStep.SelectEditProfiles => 6,
+        TutorialStep.ChooseProfile => 7,
+        TutorialStep.EditOrDeleteProfile => 8,
+        _ => 0
+    };
+
+    private string GetStepMessage() => CurrentStep switch
+    {
+        TutorialStep.SelectDice => "Tap any die in the tray to start building your first roll.",
+        TutorialStep.RollDice => "Adjust the number of dice rolled or add an increase/decrease to the total rolled, then tap Roll Dice.",
+        TutorialStep.SaveProfile => "Nice roll! Tap Save Game Action to keep this setup for later. Be sure to name this Game Action something meaningful to you. Click Save when ready!",
+        TutorialStep.ManageProfiles => "Your saved action now lives here. Tap it to reroll using the same dice and modifier instantly!",
+        TutorialStep.OpenOptions => "If you want to edit or delete one of your Game Action Profiles, close the results, then tap the menu icon in the top right to open Options.",
+        TutorialStep.SelectEditProfiles => "Select 'Edit Game Action Profiles' to view your saved profiles.",
+        TutorialStep.ChooseProfile => "Tap the Game Action profile you just created to open it.",
+        TutorialStep.EditOrDeleteProfile => "Make any edits and save, or delete the profile to finish the tutorial.",
+        _ => string.Empty
+    };
+}

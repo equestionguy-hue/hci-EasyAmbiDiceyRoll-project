@@ -6,7 +6,7 @@
         </div>
 
         <div class="modal-body">
-            <button class="menu-btn" @onclick="OnOpenProfiles">Edit Game Action Profiles</button>
+            <button class="menu-btn @(HighlightEditProfilesButton ? "tutorial-highlight" : "")" @onclick="OnOpenProfiles">Edit Game Action Profiles</button>
             <button class="menu-btn" @onclick="OnOpenTheme">Edit Theme</button>
             <button class="menu-btn" @onclick="OnOpenAnimation">Edit Animation Style</button>
             <button class="menu-btn" @onclick="OnOpenCredits">Thanks To</button>
@@ -20,4 +20,5 @@
     [Parameter] public EventCallback OnOpenAnimation { get; set; }
     [Parameter] public EventCallback OnOpenCredits { get; set; }
     [Parameter] public EventCallback OnClose { get; set; }
+    [Parameter] public bool HighlightEditProfilesButton { get; set; }
 }

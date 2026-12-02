@@ -7,6 +7,7 @@
 @inject IJSRuntime JSRuntime
 
 <div class="app-container" style="--accent-color: @accentColor; --bg-color: #0d0d0d; --panel-bg: #1a1a1a;">
+    <TutorialBanner CurrentStep="currentTutorialStep" OnSkip="EndTutorial" />
     <!-- Game mode selector -->
     <div class='top-header @(isModifierMenuOpen ? "hidden-on-mobile" : "")'>
         <label>Game Mode:</label>
@@ -16,7 +17,7 @@
             <option value="@GameSystem.WorldOfDarkness">World of Darkness</option>
         </select>
         <!-- Hamburger Menu Button -->
-        <button class="options-btn" @onclick="() => activeModal = ModalState.Options" aria-label="Options">
+        <button class="options-btn @(currentTutorialStep == TutorialStep.OpenOptions ? "tutorial-highlight" : "")" @onclick="OpenOptionsMenu" aria-label="Options">
             <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round">
                 <line x1="3" y1="12" x2="21" y2="12"></line>
                 <line x1="3" y1="6" x2="21" y2="6"></line>
@@ -26,7 +27,8 @@
     </div>
 
     <!-- Dice tray -->
-    <div class="dice-tray">
+    
+    <div class="dice-tray @(currentTutorialStep == TutorialStep.SelectDice ? "tutorial-highlight" : "")">
         @if (currentProfile.SystemMode == GameSystem.DungeonsAndDragons5)
         {
             <!-- D&D 5 specific dice tray layout -->
@@ -74,7 +76,7 @@
     </div>
 
     <!-- Saved Profiles Grid -->
-    <div class="saved-profiles-section">
+    <div class="saved-profiles-section @(currentTutorialStep == TutorialStep.ManageProfiles ? "tutorial-highlight" : "")">
         <h3>Game Actions</h3>
         @if (!FilteredProfiles.Any())
         {
@@ -97,6 +99,7 @@
     <div class="bottom-sheet @(isModifierMenuOpen ? "open" : "")">
         <ModificationMenu
             Profile="currentProfile"
+            HighlightRollButton="@(currentTutorialStep == TutorialStep.RollDice)"
             OnCloseMenu="HandleCloseMenu"
             OnRollRequested="HandleRollRequested" />
     </div>
@@ -120,6 +123,8 @@
         <ResultsModal
             Result="currentResult"
             Profile="currentProfile"
+            HighlightSaveButton="@(currentTutorialStep == TutorialStep.SaveProfile)"
+            HighlightCloseButton="@(currentTutorialStep == TutorialStep.OpenOptions)"
             OnClose="HandleCloseModal"
             OnSaveProfile="HandleSaveProfile" />
     }
@@ -137,7 +142,8 @@
     @if (activeModal == ModalState.Options)
     {
         <OptionsMenuModal 
-            OnOpenProfiles="() => activeModal = ModalState.ProfileEditor"
+            HighlightEditProfilesButton="@(currentTutorialStep == TutorialStep.SelectEditProfiles)"
+            OnOpenProfiles="HandleOpenProfileEditor"
             OnOpenTheme="() => activeModal = ModalState.ThemeEditor"
             OnOpenAnimation="() => activeModal = ModalState.AnimationEditor"
             OnOpenCredits="() => activeModal = ModalState.Credits"
@@ -147,8 +153,11 @@
     {
         <ProfileEditorModal 
             Profiles="savedProfiles"
-            OnClose="() => activeModal = ModalState.Options"
-            OnProfilesUpdated="HandleProfilesUpdated" />
+            HighlightProfileList="@(currentTutorialStep == TutorialStep.ChooseProfile)"
+            HighlightSaveOrDelete="@(currentTutorialStep == TutorialStep.EditOrDeleteProfile)"
+            OnProfilesUpdated="HandleProfilesUpdated"
+            OnProfileSelected="HandleProfileSelectedForEdit"
+            OnClose="() => activeModal = ModalState.Options" />
     }
     else if (activeModal == ModalState.ThemeEditor)
     {
@@ -201,6 +210,7 @@
     private bool isModifierMenuOpen = false;
     private bool showResultsModal = false;
     private bool showSaveModal = false;
+    private TutorialStep currentTutorialStep = TutorialStep.None;
 
 
     protected override async Task OnInitializedAsync()
@@ -219,6 +229,12 @@
         if (!string.IsNullOrEmpty(savedAnimation))
         {
             animationStyle = savedAnimation;
+        }
+
+        var tutorialDone = await JSRuntime.InvokeAsync<string>("localStorage.getItem", "easyAmbi_tutorialCompleted");
+        if (string.IsNullOrEmpty(tutorialDone))
+        {
+            currentTutorialStep = TutorialStep.SelectDice;
         }
     }
 
@@ -242,6 +258,26 @@
         await JSRuntime.InvokeVoidAsync("localStorage.setItem", AnimationStorageKey, animationStyle);
     }
 
+    private void OpenOptionsMenu()
+    {
+        activeModal = ModalState.Options;
+
+        if (currentTutorialStep == TutorialStep.OpenOptions)
+        {
+            currentTutorialStep = TutorialStep.SelectEditProfiles;
+        }
+    }
+
+    private void HandleOpenProfileEditor()
+    {
+        activeModal = ModalState.ProfileEditor;
+
+        if (currentTutorialStep == TutorialStep.SelectEditProfiles)
+        {
+            currentTutorialStep = TutorialStep.ChooseProfile;
+        }
+    }
+
     private void OnDieClicked(int sides)
     {
         // Makes clicking the top tray increment the model
@@ -254,6 +290,10 @@
         }
 
         isModifierMenuOpen = true;
+        if (currentTutorialStep == TutorialStep.SelectDice)
+        {
+            currentTutorialStep = TutorialStep.RollDice;
+        }
     }
 
     private void HandleCloseMenu()
@@ -271,6 +311,11 @@
         isModifierMenuOpen = false;
         showResultsModal = false;
         showAnimation = true;
+
+        if (currentTutorialStep == TutorialStep.RollDice)
+        {
+            currentTutorialStep = TutorialStep.SaveProfile;
+        }
     }
 
     private void ExecuteSavedProfile(GameActionProfile profile)
@@ -280,6 +325,11 @@
 
         showResultsModal = false;
         showAnimation = true;
+
+        if (currentTutorialStep == TutorialStep.ManageProfiles)
+        {
+            currentTutorialStep = TutorialStep.OpenOptions;
+        }
     }
 
     private void HandleAnimationComplete()
@@ -318,6 +368,14 @@
     private void HandleCloseSaveModal()
     {
         showSaveModal = false;
+    }
+
+    private void HandleProfileSelectedForEdit()
+    {
+        if (currentTutorialStep == TutorialStep.ChooseProfile)
+        {
+            currentTutorialStep = TutorialStep.EditOrDeleteProfile;
+        }
     }
 
     private void ClearTrayAndKeepMode()
@@ -360,6 +418,11 @@
         savedProfiles = updatedProfiles;
         var updatedJson = JsonSerializer.Serialize(savedProfiles);
         await JSRuntime.InvokeVoidAsync("localStorage.setItem", LocalStorageKey, updatedJson);
+
+        if (currentTutorialStep == TutorialStep.EditOrDeleteProfile)
+        {
+            await EndTutorial();
+        }
     }
 
     private async Task CommitProfileSave(GameActionProfile profileToSave)
@@ -387,5 +450,15 @@
 
         showSaveModal = false;
         await LoadProfiles(); // Refresh the grid on home page
+        if (currentTutorialStep == TutorialStep.SaveProfile)
+        {
+            currentTutorialStep = TutorialStep.ManageProfiles;
+        }
+    }
+
+    private async Task EndTutorial()
+    {
+        currentTutorialStep = TutorialStep.None;
+        await JSRuntime.InvokeVoidAsync("localStorage.setItem", "easyAmbi_tutorialCompleted", "true");
     }
 }

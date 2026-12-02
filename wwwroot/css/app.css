@@ -123,3 +123,29 @@ code {
 .form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
     text-align: start;
 }
+
+/* Tutorial Target Highlight */
+.tutorial-highlight {
+    position: relative;
+    outline: 1px solid var(--accent-color);
+    outline-offset: 2px;
+    border-radius: 8px;
+    animation: tutorialPulse 1.2s ease-in-out infinite;
+}
+
+@keyframes tutorialPulse {
+    0%, 100% {
+        box-shadow: 0 0 4px var(--accent-color);
+    }
+    50% {
+        box-shadow: 0 0 16px 4px var(--accent-color),
+                    0 0 28px 6px var(--accent-color);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tutorial-highlight {
+        animation: none;
+        box-shadow: 0 0 14px 2px var(--accent-color);
+    }
+}

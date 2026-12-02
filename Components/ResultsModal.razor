@@ -33,19 +33,108 @@
                     </div>
                 </div>
             }
+            else if (Profile.SystemMode == GameSystem.DungeonsAndDragons5)
+            {
+                <div class="dnd-results">
+                    <!-- Split Attack / Damage Totals -->
+                    <div class="dnd-grand-totals">
+                        <div class="total-box @(Result.IsCriticalHit ? "crit-hit" : Result.IsCriticalFailure ? "crit-fail" : "")">
+                            <h4>Attack / Skill Check</h4>
+                            <h3 class="total-score">@Result.AttackTotal</h3>
+                            @if (Result.IsCriticalHit) { <span class="crit-label hit">CRIT HIT!</span> }
+                            @if (Result.IsCriticalFailure) { <span class="crit-label fail">CRIT MISS!</span> }
+                        </div>
+
+                        @if (Result.DamageTotal > 0 || Profile.DamageModifier != 0)
+                        {
+                            <div class="total-box">
+                                <h4>Damage</h4>
+                                <h3 class="total-score">@Result.DamageTotal</h3>
+                            </div>
+                        }
+                    </div>
+
+                    <!-- Side-by-Side Visual Dice -->
+                    <div class="dnd-results-split">
+                        <div class="dnd-attack-dice">
+                            @foreach (var die in mappedDice.Where(d => d.Sides == 20))
+                            {
+                                <div class="summary-die hero-summary-die role-@(die.Role.ToLower())">@die.Value</div>
+                            }
+                        </div>
+
+                        @if (mappedDice.Any(d => d.Sides != 20))
+                        {
+                            <div class="vertical-modal-divider"></div>
+
+                            <div class="dnd-damage-dice">
+                                @foreach (var die in mappedDice.Where(d => d.Sides != 20))
+                                {
+                                    <div class="summary-die role-@(die.Role.ToLower())">@die.Value</div>
+                                }
+                            </div>
+                        }
+                    </div>
+
+                    <!-- Per-Die Breakdown -->
+                    <div class="dice-breakdown">
+                        @foreach (var group in mappedDice.GroupBy(d => d.Sides).OrderByDescending(g => g.Key))
+                        {
+                            var subtotal = group.Where(d => d.Role != "Discarded").Sum(d => d.Value);
+
+                            <p class="breakdown-row">
+                                <strong>d@(group.Key):</strong>
+                                <span class="breakdown-values">
+                                    @foreach (var die in group)
+                                    {
+                                        <span class="breakdown-val val-@(die.Role.ToLower())">@die.Value</span>
+                                    }
+                                </span>
+                                @if (group.Count() > 1)
+                                {
+                                    <span class="breakdown-subtotal"> = @subtotal</span>
+                                }
+                            </p>
+                        }
+                    </div>
+                </div>
+            }
             else
             {
                 <div class="standard-results">
-                    <h3 class="total-score">Total: @Result.TotalValue</h3>
-                    <p class="details">(Dice: @Result.BaseRollTotal | Mod: @(Result.ModifierValue >= 0 ? "+" : "")@Result.ModifierValue)</p>
+                    <!-- Grand Total Box -->
+                    <div class="dnd-grand-totals">
+                        <div class="total-box">
+                            <h4>Total</h4>
+                            <h3 class="total-score">@Result.TotalValue</h3>
+                            <p class="details compact-details">
+                                Dice: @Result.BaseRollTotal | Mod: @(Result.ModifierValue >= 0 ? "+" : "")@Result.ModifierValue
+                            </p>
+                        </div>
+                    </div>
 
+                    <!-- Visual Dice Grid -->
+                    <div class="dnd-results-split">
+                        <div class="dnd-damage-dice">
+                            @foreach (var die in mappedDice)
+                            {
+                                <div class="summary-die">@die.Value</div>
+                            }
+                        </div>
+                    </div>
+
+                    <!-- Per-Die Breakdown with Subtotals -->
                     <div class="dice-breakdown">
-                        <p><strong>Rolls Kept:</strong> @string.Join(", ", Result.StandardRolls)</p>
-
-                        @if (Profile.SystemMode == GameSystem.DungeonsAndDragons5 && Result.DiscardedRolls.Any())
+                        @foreach (var group in mappedDice.GroupBy(d => d.Sides).OrderByDescending(g => g.Key))
                         {
-                            <p class="discarded">
-                                <strong>Discarded:</strong> <del>@string.Join(", ", Result.DiscardedRolls)</del>
+                            var subtotal = group.Sum(d => d.Value);
+
+                            <p class="breakdown-row">
+                                <strong>d@(group.Key):</strong> @string.Join(", ", group.Select(d => d.Value))
+                                @if (group.Count() > 1)
+                                {
+                                    <span class="breakdown-subtotal"> = @subtotal</span>
+                                }
                             </p>
                         }
                     </div>
@@ -54,22 +143,53 @@
         </div>
 
         <div class="modal-footer">
-            <button class="save-button" @onclick="OnSaveProfile">Save Game Action</button>
-            <button class="close-button" @onclick="OnClose">Close</button>
+            <button class="save-button @(HighlightSaveButton ? "tutorial-highlight" : "")" @onclick="OnSaveProfile">Save Game Action</button>
+            <button class="close-button @(HighlightCloseButton ? "tutorial-highlight" : "")" @onclick="OnClose">Close</button>
         </div>
     </div>
 </div>
 
 @code {
-    [Parameter]
-    public RollResult Result { get; set; } = default!;
+    [Parameter] public RollResult Result { get; set; } = default!;
 
-    [Parameter]
-    public GameActionProfile Profile { get; set; } = default!;
+    [Parameter] public GameActionProfile Profile { get; set; } = default!;
 
-    [Parameter]
-    public EventCallback OnClose { get; set; }
+    [Parameter] public EventCallback OnClose { get; set; }
 
-    [Parameter]
-    public EventCallback OnSaveProfile { get; set; }
+    [Parameter] public EventCallback OnSaveProfile { get; set; }
+
+    [Parameter] public bool HighlightSaveButton { get; set; }
+
+    [Parameter] public bool HighlightCloseButton { get; set; }
+
+    private List<MappedDie> mappedDice = new();
+    
+    protected override void OnInitialized()
+    {
+        var standardQueue = new Queue<int>(Result.StandardRolls);
+
+        foreach (var kvp in Profile.SelectedDice)
+        {
+            for (int i = 0; i < kvp.Value; i++)
+            {
+                if (standardQueue.Count > 0)
+                {
+                    mappedDice.Add(new MappedDie { Sides = kvp.Key, Value = standardQueue.Dequeue(), Role = "Standard" });
+                }
+            }
+        }
+
+        // Discarded advantage/disadvantage dice are always D20s in D&D mode
+        foreach (var face in Result.DiscardedRolls)
+        {
+            mappedDice.Add(new MappedDie { Sides = 20, Value = face, Role = "Discarded" });
+        }
+    }
+
+    private class MappedDie
+    {
+        public int Sides { get; set; }
+        public int Value { get; set; }
+        public string Role { get; set; } = "Standard";
+    }
 }

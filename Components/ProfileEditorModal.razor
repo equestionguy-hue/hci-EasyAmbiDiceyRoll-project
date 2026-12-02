@@ -15,7 +15,7 @@
                 <div class="profile-list">
                     @foreach (var profile in Profiles)
                     {
-                        <button class="list-item" @onclick="() => OpenEdit(profile)">
+                        <button class="list-item @(HighlightProfileList ? "tutorial-highlight" : "")" @onclick="() => OpenEdit(profile)">
                             @profile.Name
                         </button>
                     }
@@ -54,8 +54,8 @@
             }
             else if (currentView == ViewState.Edit)
             {
-                <button class="danger-button" @onclick="() => currentView = ViewState.DeleteConfirm">Delete</button>
-                <button class="save-button" @onclick="SaveChanges">Save</button>
+                <button class="danger-button @(HighlightSaveOrDelete ? "tutorial-highlight" : "")" @onclick="() => currentView = ViewState.DeleteConfirm">Delete</button>
+                <button class="save-button @(HighlightSaveOrDelete ? "tutorial-highlight" : "")" @onclick="SaveChanges">Save</button>
                 <button class="close-button" @onclick="BackToList">Cancel</button>
             }
             else if (currentView == ViewState.DeleteConfirm)
@@ -71,6 +71,9 @@
     [Parameter] public List<GameActionProfile> Profiles { get; set; } = new();
     [Parameter] public EventCallback OnClose { get; set; }
     [Parameter] public EventCallback<List<GameActionProfile>> OnProfilesUpdated { get; set; }
+    [Parameter] public bool HighlightProfileList { get; set; }
+    [Parameter] public bool HighlightSaveOrDelete { get; set; }
+    [Parameter] public EventCallback OnProfileSelected { get; set; }
 
     private enum ViewState { List, Edit, DeleteConfirm }
     private ViewState currentView = ViewState.List;
@@ -84,7 +87,7 @@
         _ => ""
     };
 
-    private void OpenEdit(GameActionProfile profile)
+    private async Task OpenEdit(GameActionProfile profile)
     {
         // Clone the profile so edits are not saved if the user clicks cancel
         activeProfile = new GameActionProfile
@@ -99,6 +102,8 @@
             ExplodingDiceThreshold = profile.ExplodingDiceThreshold
         };
         currentView = ViewState.Edit;
+
+        await OnProfileSelected.InvokeAsync();
     }
 
     private void BackToList()

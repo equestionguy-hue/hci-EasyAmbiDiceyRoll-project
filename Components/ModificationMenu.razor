@@ -25,18 +25,18 @@
                 }
 
                 <div class="toggle-group">
-                    <label>
-                        <input type="checkbox" checked="@Profile.HasAdvantage" @onchange="ToggleAdvantage" disabled="@Profile.HasDisadvantage" />
-                        Advantage
+                    <label class="toggle-pill @(Profile.HasAdvantage ? "active" : "")">
+                        <input type="checkbox" checked="@Profile.HasAdvantage" @onchange="ToggleAdvantage" />
+                        <span>Advantage</span>
                     </label>
-                    <label>
-                        <input type="checkbox" checked="@Profile.HasDisadvantage" @onchange="ToggleDisadvantage" disabled="@Profile.HasAdvantage" /> 
-                        Disadvantage
+                    <label class="toggle-pill @(Profile.HasDisadvantage ? "active" : "")">
+                        <input type="checkbox" checked="@Profile.HasDisadvantage" @onchange="ToggleDisadvantage" />
+                        <span>Disadvantage</span>
                     </label>
                 </div>
 
                 <div class="modifier-input compact-mod">
-                    <label> To Hit (+/-):</label>
+                    <label> To Hit (-/+):</label>
                     <div class="dice-counter modifier-box">
                         <span class="die-label">ATK</span>
                         <button class="adjust-btn" @onclick="() => Profile.AttackModifier--">-</button>
@@ -65,7 +65,7 @@
                 </div>
 
                 <div class="modifier-input compact-mod">
-                    <label>Damage (+/-):</label>
+                    <label>Damage (-/+):</label>
                     <div class="dice-counter modifier-box">
                         <span class="die-label">DMG</span>
                         <button class="adjust-btn" @onclick="() => Profile.DamageModifier--">-</button>
@@ -115,7 +115,7 @@
         }
     }
 
-    <button class="roll-button" @onclick="OnRollRequested">Roll Dice</button>
+    <button class="roll-button @(HighlightRollButton ? "tutorial-highlight" : "")" @onclick="OnRollRequested">Roll Dice</button>
 </div>
 
 @code {
@@ -127,6 +127,9 @@
 
     [Parameter]
     public EventCallback OnRollRequested { get; set; }
+
+    [Parameter]
+    public bool HighlightRollButton { get; set; }
 
     private void AdjustDieCount(int sides, int amount)
     {

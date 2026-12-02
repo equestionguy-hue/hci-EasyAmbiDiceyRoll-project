@@ -131,14 +131,13 @@
 }
 
 .dnd-counter {
-    background-color: rgba(var(--accent-color-rgb), 0.1);
     border: 1px solid var(--accent-color);
 }
 
 .compact-mod {
     display: flex;
     flex-direction: column;
-    align-items: flex-start;
+    align-items: stretch;
     gap: 5px;
     margin-top: auto;
 }
@@ -158,8 +157,49 @@
     display: flex;
     flex-direction: column;
     gap: 8px;
-    font-size: 0.9rem;
-    color: #ddd;
+    width: 100%;
+}
+
+.toggle-pill {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px;
+    border-radius: 8px;
+    background-color: var(--panel-bg);
+    border: 2px solid rgba(255, 255, 255, 0.15);
+    color: var(--accent-color);
+    font-weight: bold;
+    font-size: 0.95rem;
+    cursor: pointer;
+    user-select: none;
+    transition: all 0.15s ease;
+}
+
+.toggle-pill input[type="checkbox"] {
+    position: absolute;
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.toggle-pill:hover {
+    border-color: var(--accent-color);
+}
+
+/* Keyboard focus ring */
+.toggle-pill:focus-within {
+    outline: 2px solid var(--accent-color);
+    outline-offset: 2px;
+}
+
+/* Selected state */
+.toggle-pill.active {
+    background-color: var(--accent-color);
+    border-color: var(--accent-color);
+    color: var(--bg-color);
+    box-shadow: 0 0 10px rgba(var(--accent-color-rgb), 0.3);
 }
 
 .wod-options {

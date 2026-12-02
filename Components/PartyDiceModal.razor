@@ -5,18 +5,52 @@
     <div class="party-dice-container">
         <h2 class="rolling-text @(isLocked ? "fade-out" : "pulse")">ROLLING...</h2>
 
-        <div class="dice-grid">
-            @foreach (var die in displayDice)
-            {
-                <div class="party-die role-@(die.Role.ToLower()) @(die.IsLocked ? "locked-pop" : "floating")">
-                    <span class="die-label">D@(die.Sides)</span>
-                    <span class="die-value">@die.CurrentFace</span>
+        @if (Profile.SystemMode == GameSystem.DungeonsAndDragons5)
+        {
+            <div class="dnd-animation-split">
+                <!-- Larger D20 Attack Dice on left side-->
+                <div class="dnd-attack-dice">
+                    @foreach (var die in displayDice.Where(d => d.Sides == 20))
+                    {
+                        <div class="party-die hero-die role-@(die.Role.ToLower()) @(die.IsLocked ? "locked-pop" : "floating")">
+                            <span class="die-label">D@(die.Sides)</span>
+                            <span class="die-value">@die.CurrentFace</span>
+                        </div>
+                    }
                 </div>
-            }
-        </div>
+
+                <!-- Only render if damage dice exist on right side-->
+                @if (displayDice.Any(d => d.Sides != 20))
+                {
+                    <div class="vertical-modal-divider"></div>
+
+                    <div class="dnd-damage-dice">
+                        @foreach (var die in displayDice.Where(d => d.Sides != 20))
+                        {
+                            <div class="party-die role-@(die.Role.ToLower()) @(die.IsLocked ? "locked-pop" : "floating")">
+                                <span class="die-label">D@(die.Sides)</span>
+                                <span class="die-value">@die.CurrentFace</span>
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
+            <!-- Standard & WoD Grid -->
+            <div class="dice-grid">
+                @foreach (var die in displayDice)
+                {
+                    <div class="party-die role-@(die.Role.ToLower()) @(die.IsLocked ? "locked-pop" : "floating")">
+                        <span class="die-label">D@(die.Sides)</span>
+                        <span class="die-value">@die.CurrentFace</span>
+                    </div>
+                }
+            </div>
+        }
     </div>
 </div>
-
 @code {
     [Parameter] public GameActionProfile Profile { get; set; } = default!;
     [Parameter] public RollResult Result { get; set; } = default!;
