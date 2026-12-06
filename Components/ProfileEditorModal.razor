@@ -28,7 +28,21 @@
                     <input type="text" @bind="activeProfile.Name" />
 
                     <label>Flat Modifier:</label>
-                    <input type="number" @bind="activeProfile.ModifierValue" />
+                    <div class="modifier-stepper">
+                        <button type="button" class="stepper-btn" @onclick="() => activeProfile.Modifiervalue--" aria-label="Decrease flat modifier">
+                            -
+                        </button>
+                    </div>
+
+                    <span class="modifier-value">
+                        @(activeProfile.ModifierValue > 0 ? $"+{activeProfile.Modifiervalue}" : activeProfile.ModifierValue.ToString())
+                    </span>
+
+                    <div class="modifier-stepper">
+                        <button type="button" class="stepper-btn" @onclick="() => activeProfile.Modifiervalue++" aria-label="Increase flat modifier">
+                            +
+                        </button>
+                    </div>
 
                     <label>Game System:</label>
                     <select @bind="activeProfile.SystemMode">
