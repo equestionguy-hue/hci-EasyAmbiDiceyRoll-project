@@ -259,7 +259,7 @@
 
 .standard-mod-box {
     margin: 15px auto 0 auto;
-    max-width: 250px;
+    max-width: 100%;
 }
 
 @media (max-width: 600px) {

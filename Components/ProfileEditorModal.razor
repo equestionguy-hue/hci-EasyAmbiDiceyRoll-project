@@ -27,19 +27,17 @@
                     <label>Action Name:</label>
                     <input type="text" @bind="activeProfile.Name" />
 
-                    <label>Flat Modifier:</label>
-                    <div class="modifier-stepper">
-                        <button type="button" class="stepper-btn" @onclick="() => activeProfile.Modifiervalue--" aria-label="Decrease flat modifier">
+                    <label>Modifier:</label>
+                    <div class="stepper-control">
+                        <button type="button" class="adjust-btn" @onclick="() => activeProfile.ModifierValue--" aria-label="Decrease flat modifier">
                             -
                         </button>
-                    </div>
 
-                    <span class="modifier-value">
-                        @(activeProfile.ModifierValue > 0 ? $"+{activeProfile.Modifiervalue}" : activeProfile.ModifierValue.ToString())
-                    </span>
+                        <span class="stepper-value">
+                            @(activeProfile.ModifierValue > 0 ? $"+{activeProfile.ModifierValue}" : activeProfile.ModifierValue.ToString())
+                        </span>
 
-                    <div class="modifier-stepper">
-                        <button type="button" class="stepper-btn" @onclick="() => activeProfile.Modifiervalue++" aria-label="Increase flat modifier">
+                        <button type="button" class="adjust-btn" @onclick="() => activeProfile.ModifierValue++" aria-label="Increase flat modifier">
                             +
                         </button>
                     </div>
